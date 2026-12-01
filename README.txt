@@ -58,7 +58,23 @@ vitalis-api/
 └── run.py
 ```
 
-## API JSON (principales rutas)
+## API JSON (autenticada por sesión)
 
-`/especialidades`, `/consultorios`, `/pacientes`, `/medicos`, `/citas`, `/atenciones` (GET, POST, PUT, DELETE),
-`/auth/roles`, `/auth/register`, `/auth/login`, `/auth/usuarios`, `/estadisticas/resumen`.
+Todos los endpoints JSON exigen iniciar sesión primero. Con Thunder Client la cookie de sesión se guarda sola.
+
+1. `POST /auth/login` con `{"email": "admin@vitalis.com", "password": "admin123"}`
+2. Usar los demás endpoints con esa sesión. Sin sesión responden `401`; con un rol sin permiso, `403`.
+3. `POST /auth/logout` cierra la sesión y `GET /auth/me` muestra el usuario actual.
+
+| Endpoint | Lectura (GET) | Escritura (POST/PUT/DELETE) |
+|----------|---------------|-----------------------------|
+| `/especialidades`, `/consultorios`, `/medicos` | todos los roles | admin |
+| `/pacientes` | todos los roles | admin, recepcionista |
+| `/citas` | todos los roles | todos los roles |
+| `/atenciones` | admin, médico | admin, médico |
+| `/estadisticas/resumen` | admin | admin |
+| `/auth/roles`, `/auth/usuarios`, `/auth/register` | admin | admin |
+| `/auth/login` | público | público |
+
+Rutas: `/especialidades`, `/consultorios`, `/pacientes`, `/medicos`, `/citas`, `/atenciones` (GET, POST, PUT, DELETE),
+`/auth/roles`, `/auth/register`, `/auth/login`, `/auth/logout`, `/auth/me`, `/auth/usuarios`, `/estadisticas/resumen`.
