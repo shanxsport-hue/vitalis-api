@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2 class="fw-bold mb-1">Gestión</h2>
+<p class="text-muted">Selecciona un módulo para administrar sus registros.</p>
+<div class="row g-3">
+    {% for clave, titulo in modulos_menu %}
+    <div class="col-md-4">
+        <a class="text-decoration-none" href="{{ url_for('web.lista', modulo=clave) }}">
+            <div class="card shadow-sm h-100"><div class="card-body"><h5 class="mb-0">{{ titulo }}</h5></div></div>
+        </a>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}
