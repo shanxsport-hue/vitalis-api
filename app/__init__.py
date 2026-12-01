@@ -51,6 +51,10 @@ def create_app():
     app.register_blueprint(bp_panel, url_prefix="/panel")
     app.register_blueprint(bp_web)
 
+    from app.auth_utils import proteger_api
+
+    app.before_request(proteger_api)
+
     with app.app_context():
         db.create_all()
         from app.seed import seed_datos

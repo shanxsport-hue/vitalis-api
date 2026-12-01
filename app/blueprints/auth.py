@@ -1,4 +1,4 @@
-from flask import Blueprint, jsonify, request
+from flask import Blueprint, jsonify, request, session
 from app import db
 from app.models import Rol, Usuario
 
@@ -80,7 +80,22 @@ def login():
     if not usuario.activo:
         return jsonify({"error": "Usuario inactivo"}), 403
 
+    session.clear()
+    session["user_id"] = usuario.id
     return jsonify({
         "message": "Inicio de sesion exitoso",
         "usuario": usuario.to_dict(),
     }), 200
+
+
+@bp_auth.route("/logout", methods=["POST"])
+def logout():
+    session.clear()
+    return jsonify({"message": "Sesion cerrada"}), 200
+
+
+@bp_auth.route("/me", methods=["GET"])
+def me():
+    from app.auth_utils import usuario_actual
+
+    return jsonify(usuario_actual().to_dict()), 200
