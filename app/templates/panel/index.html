@@ -1,0 +1,122 @@
+{% extends 'base.html' %}
+
+{% block content %}
+{% macro barras(titulo, datos, color) %}
+<div class="col-md-4">
+    <div class="card shadow-sm h-100">
+        <div class="card-header bg-secondary text-white"><h6 class="mb-0">{{ titulo }}</h6></div>
+        <div class="card-body">
+            {% for d in datos %}
+            <div class="mb-2">
+                <div class="d-flex justify-content-between small"><span>{{ d.etiqueta }}</span><strong>{{ d.total }}</strong></div>
+                <div class="progress" style="height: 10px;">
+                    <div class="progress-bar bg-{{ color }}" style="width: {{ d.pct }}%"></div>
+                </div>
+            </div>
+            {% else %}
+            <p class="text-muted mb-0">Sin datos todavía.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endmacro %}
+
+<div class="mb-4">
+    <h2 class="fw-bold">Panel Administrativo - VitalisAPI</h2>
+    <p class="text-muted mb-0">Resumen operativo de gestión clínica y métricas en tiempo real.</p>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card shadow-sm border-primary">
+            <div class="card-body">
+                <h6 class="text-muted">Pacientes</h6>
+                <h3 class="fw-bold text-primary">{{ resumen.totales.pacientes }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card shadow-sm border-success">
+            <div class="card-body">
+                <h6 class="text-muted">Médicos</h6>
+                <h3 class="fw-bold text-success">{{ resumen.totales.medicos }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card shadow-sm border-warning">
+            <div class="card-body">
+                <h6 class="text-muted">Citas Totales</h6>
+                <h3 class="fw-bold text-warning">{{ resumen.totales.citas }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card shadow-sm border-info">
+            <div class="card-body">
+                <h6 class="text-muted">Atenciones</h6>
+                <h3 class="fw-bold text-info">{{ resumen.totales.atenciones }}</h3>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header bg-secondary text-white">
+                <h6 class="mb-0">Estado de Citas</h6>
+            </div>
+            <div class="card-body">
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span>Programadas</span>
+                        <span class="badge bg-warning text-dark">{{ resumen.citas_por_estado.programada }}</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span>Atendidas</span>
+                        <span class="badge bg-success">{{ resumen.citas_por_estado.atendida }}</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span>Canceladas</span>
+                        <span class="badge bg-danger">{{ resumen.citas_por_estado.cancelada }}</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span>Tasa de atención</span>
+                        <strong>{{ resumen.tasa_atencion }}%</strong>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header bg-secondary text-white">
+                <h6 class="mb-0">Infraestructura y Accesos</h6>
+            </div>
+            <div class="card-body">
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span>Especialidades</span>
+                        <strong>{{ resumen.totales.especialidades }}</strong>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span>Consultorios</span>
+                        <strong>{{ resumen.totales.consultorios }}</strong>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span>Usuarios Registrados</span>
+                        <strong>{{ resumen.totales.usuarios }}</strong>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="row g-3 mt-1">
+    {{ barras('Citas por especialidad', resumen.por_especialidad, 'primary') }}
+    {{ barras('Top médicos por citas', resumen.por_medico, 'success') }}
+    {{ barras('Citas por mes', resumen.por_mes, 'warning') }}
+</div>
+{% endblock %}
