@@ -1,0 +1,189 @@
+{
+  "info": {
+    "name": "VitalisAPI - Guía REST TEM-742",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:5000"
+    },
+    {
+      "key": "email",
+      "value": "admin@vitalis.com"
+    },
+    {
+      "key": "password",
+      "value": ""
+    },
+    {
+      "key": "pacienteId",
+      "value": "1"
+    }
+  ],
+  "item": [
+    {
+      "name": "01 Bienvenida",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/"
+      }
+    },
+    {
+      "name": "02 Login administrador",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "03 Listar pacientes",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/pacientes"
+      }
+    },
+    {
+      "name": "04 Crear paciente",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/pacientes",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"ci\": \"DEMO-001\",\n  \"nombre\": \"Paciente de prueba\",\n  \"telefono\": \"70000000\",\n  \"fecha_nacimiento\": \"2000-05-10\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code === 201) pm.collectionVariables.set(\"pacienteId\", pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 Obtener paciente",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/pacientes/{{pacienteId}}"
+      }
+    },
+    {
+      "name": "06 Actualizar paciente",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/pacientes/{{pacienteId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"ci\": \"DEMO-001\",\n  \"nombre\": \"Paciente actualizado\",\n  \"telefono\": \"70000000\",\n  \"fecha_nacimiento\": \"2000-05-10\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "07 Eliminar paciente",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{baseUrl}}/pacientes/{{pacienteId}}"
+      }
+    },
+    {
+      "name": "08 Repetir eliminación (404)",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{baseUrl}}/pacientes/{{pacienteId}}"
+      }
+    },
+    {
+      "name": "09 Datos inválidos (400)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/pacientes",
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "10 Estadísticas",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/estadisticas/resumen"
+      }
+    },
+    {
+      "name": "11 Cerrar sesión",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": "{{baseUrl}}/auth/logout"
+      }
+    },
+    {
+      "name": "12 Sin sesión (401)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/pacientes"
+      }
+    }
+  ]
+}

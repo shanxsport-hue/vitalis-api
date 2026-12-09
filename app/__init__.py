@@ -19,12 +19,30 @@ def _activar_claves_foraneas(dbapi_connection, connection_record):
     cursor.close()
 
 
-def create_app():
+def create_app(test_config=None):
     app = Flask(__name__)
     app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///vitalis.sqlite"
     app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
     app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "clave_secreta_vitalis_dev")
 
+    en_render = os.environ.get("RENDER") == "true"
+    app.config.update(
+        SESSION_COOKIE_HTTPONLY=True,
+        SESSION_COOKIE_SAMESITE="Lax",
+        SESSION_COOKIE_SECURE=en_render,
+        ADMIN_EMAIL=os.environ.get("ADMIN_EMAIL", "admin@vitalis.com").strip().lower(),
+        ADMIN_PASSWORD=os.environ.get("ADMIN_PASSWORD", "" if en_render else "admin123"),
+    )
+    if en_render and (
+        not os.environ.get("SECRET_KEY")
+        or not app.config["ADMIN_PASSWORD"]
+        or app.config["ADMIN_PASSWORD"] == "admin123"
+    ):
+        raise RuntimeError("Configure SECRET_KEY y ADMIN_PASSWORD segura en Render")
+    if test_config:
+        app.config.update(test_config)
+
+    app.url_map.strict_slashes = False
     db.init_app(app)
     migrate.init_app(app, db)
 
@@ -65,6 +83,10 @@ def create_app():
     def _integridad(error):
         db.session.rollback()
         return jsonify({"error": "Operación inválida: dato duplicado o con registros relacionados"}), 409
+
+    @app.get("/health")
+    def health():
+        return jsonify({"status": "ok"}), 200
 
     @app.route("/")
     def home():

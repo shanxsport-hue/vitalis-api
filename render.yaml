@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: vitalis-api
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn --workers 1 --bind 0.0.0.0:$PORT run:app
+    healthCheckPath: /health
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: ADMIN_EMAIL
+        value: admin@vitalis.com
+      - key: ADMIN_PASSWORD
+        sync: false

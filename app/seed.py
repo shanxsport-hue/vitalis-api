@@ -1,3 +1,5 @@
+from flask import current_app
+
 from app import db
 from app.models import Rol, Usuario
 
@@ -15,9 +17,10 @@ def seed_datos():
             db.session.add(Rol(nombre=nombre, descripcion=descripcion))
     db.session.commit()
 
-    if not Usuario.query.filter_by(email="admin@vitalis.com").first():
+    email = current_app.config["ADMIN_EMAIL"]
+    if not Usuario.query.filter_by(email=email).first():
         rol_admin = Rol.query.filter_by(nombre="admin").first()
-        admin = Usuario(nombre="Administrador", email="admin@vitalis.com", rol_id=rol_admin.id)
-        admin.set_password("admin123")
+        admin = Usuario(nombre="Administrador", email=email, rol_id=rol_admin.id)
+        admin.set_password(current_app.config["ADMIN_PASSWORD"])
         db.session.add(admin)
         db.session.commit()

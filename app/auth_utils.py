@@ -75,7 +75,7 @@ def proteger_api():
     if blueprint not in PERMISOS_API and blueprint != "auth":
         return None  # home, panel y web tienen su propia lógica
     if endpoint in RUTAS_PUBLICAS:
-        return None
+        return validar_json()
 
     usuario = usuario_actual()
     if not usuario:
@@ -89,4 +89,42 @@ def proteger_api():
 
     if usuario.rol.nombre not in permitidos:
         return jsonify({"error": "No tiene permiso para esta operación"}), 403
+    return validar_json()
+
+
+def validar_json():
+    if request.method not in ("POST", "PUT") or request.endpoint == "auth.logout":
+        return None
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify({"error": "Envie un objeto JSON valido"}), 400
+    for campo, valor in data.items():
+        if campo.endswith("_id") and not (campo == "usuario_id" and valor is None):
+            if isinstance(valor, bool) or not str(valor).isdigit() or int(valor) < 1:
+                return jsonify({"error": f"{campo} debe ser un entero positivo"}), 400
+        if campo in {
+            "nombre",
+            "descripcion",
+            "ci",
+            "telefono",
+            "fecha_nacimiento",
+            "codigo",
+            "piso",
+            "equipamiento",
+            "matricula",
+            "horario",
+            "fecha",
+            "hora",
+            "motivo",
+            "diagnostico",
+            "receta",
+            "email",
+            "password",
+        }:
+            if not isinstance(valor, str) or not valor.strip():
+                return jsonify({"error": f"{campo} debe ser texto no vacio"}), 400
+        if campo in {"activo", "activa"} and not isinstance(valor, bool):
+            return jsonify({"error": f"{campo} debe ser booleano"}), 400
+        if campo == "estado" and valor not in ("programada", "atendida", "cancelada"):
+            return jsonify({"error": "Estado de cita invalido"}), 400
     return None

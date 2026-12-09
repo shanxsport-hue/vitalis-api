@@ -17,3 +17,11 @@ Thumbs.db
 
 # Variables de entorno locales
 .env
+
+# Datos locales y secretos
+instance/
+*.sqlite
+*.sqlite3
+*.db
+.env.local
+.venv/
